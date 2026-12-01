@@ -1,0 +1,2 @@
+[functions.gift-board]
+verify_jwt = false
