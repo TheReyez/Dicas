@@ -6,11 +6,27 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const supabase = createClient(
-  Deno.env.get("SUPABASE_URL")!,
-  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-  { auth: { persistSession: false, autoRefreshToken: false } },
-);
+const supabaseUrl = Deno.env.get("SUPABASE_URL");
+const legacyServiceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+const secretKeysValue = Deno.env.get("SUPABASE_SECRET_KEYS");
+
+if (!supabaseUrl) throw new Error("A variável SUPABASE_URL não está disponível na Edge Function.");
+
+let defaultSecretKey = legacyServiceRoleKey;
+if (!defaultSecretKey && secretKeysValue) {
+  const secretKeys = JSON.parse(secretKeysValue) as Record<string, unknown>;
+  const configuredKey = secretKeys.default;
+  if (typeof configuredKey === "string" && configuredKey.length > 0) {
+    defaultSecretKey = configuredKey;
+  }
+}
+if (!defaultSecretKey) {
+  throw new Error("Nenhuma chave secreta Supabase padrão está disponível na Edge Function.");
+}
+
+const supabase = createClient(supabaseUrl, defaultSecretKey, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
 
 type GiftInput = { gift_name: string; gift_url?: string | null };
 type RequestBody = Record<string, unknown> & { action?: string };

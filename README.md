@@ -23,11 +23,17 @@ Aplicação responsiva em React, TypeScript, Vite, Tailwind CSS e componentes no
 2. Copie `.env.example` para `.env.local` e preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` nas configurações de API do projeto. No frontend, use apenas a chave pública `anon`/publishable.
 3. Instale e autentique a CLI do Supabase. Associe o projeto com `supabase link --project-ref SEU_PROJECT_REF`.
 4. Execute a migration com `supabase db push`.
-5. Publique a Edge Function com `supabase functions deploy gift-board`. Configure `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` como segredos da função se ainda não estiverem disponíveis no ambiente gerenciado:
+5. Publique a Edge Function com `supabase functions deploy gift-board`. No Windows, instale a CLI pelo Scoop, conforme o [guia oficial](https://supabase.com/docs/guides/local-development/cli/getting-started):
 
    ```sh
-   supabase secrets set SUPABASE_URL=https://SEU_PROJECT_REF.supabase.co SUPABASE_SERVICE_ROLE_KEY=SUA_CHAVE_SERVICE_ROLE
+   scoop bucket add supabase https://github.com/supabase/scoop-bucket.git
+   scoop install supabase
+   supabase login
+   supabase link --project-ref SEU_PROJECT_REF
+   supabase functions deploy gift-board
    ```
+
+   O Supabase injeta as variáveis de projeto e a chave secreta no ambiente da função. Não cadastre variáveis reservadas com prefixo `SUPABASE_` e nunca coloque uma chave secreta no `.env` do frontend.
 
 6. Instale dependências e inicie o Vite:
 
